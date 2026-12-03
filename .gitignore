@@ -50,3 +50,4 @@ corpus.txt.bak
 # Aider history
 .aider.chat.history.md
 .aider.input.history
+.aider*
