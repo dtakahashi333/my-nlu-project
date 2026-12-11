@@ -1,4 +1,4 @@
-from src.bpe import encode, find_most_frequent_pair, load_corpus, get_vocab, get_pair_counts, merge_pair, train_bpe
+from bpe.nlu.bpe import encode, find_most_frequent_pair, load_corpus, get_vocab, get_pair_counts, merge_pair, train_bpe
 
 # corpus = load_corpus("data/corpus.txt")
 # print(corpus)

@@ -1,6 +1,8 @@
+# bpe/nlu/test_bpe.py
+
 import pytest
 
-from src.bpe import (
+from bpe.nlu.bpe import (
     decode,
     encode,
     load_corpus,

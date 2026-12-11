@@ -1,4 +1,4 @@
-# src/embedding.py
+# bpe/nlu/embedding.py
 
 import random
 
