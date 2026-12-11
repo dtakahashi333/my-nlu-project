@@ -50,7 +50,7 @@ def get_vocab(corpus: list[str]) -> dict[tuple[str, ...], int]:
 
     vocab = defaultdict(int)
     for word in corpus:
-        chars: tuple[str] = tuple(word)
+        chars: tuple[str, ...] = tuple(word)
         # Skip empty words
         if len(chars) > 0:
             vocab[chars] += 1
