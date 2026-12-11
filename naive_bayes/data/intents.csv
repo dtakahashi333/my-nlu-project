@@ -1,0 +1,20 @@
+intent,text
+WEATHER,weather today
+WEATHER,will it rain today
+WEATHER,temperature today
+WEATHER,show weather forecast
+
+FLIGHT,book a flight
+FLIGHT,find flights to tokyo
+FLIGHT,buy airline ticket
+FLIGHT,reserve a plane ticket
+
+CALENDAR,show my meetings
+CALENDAR,open calendar
+CALENDAR,show today's schedule
+CALENDAR,list appointments
+
+EMAIL,send en email
+EMAIL,reply to email
+EMAIL,compose a message
+EMAIL,write an email
