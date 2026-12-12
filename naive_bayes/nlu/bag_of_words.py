@@ -5,10 +5,11 @@ from naive_bayes.nlu.tokenizer import tokenize
 
 class BagOfWords:
 
-    def __init__(self):
+    def __init__(self, binary=False):
         self.vocabulary = []
         self.vocabulary_size = 0
         self.word_to_index = {}
+        self.binary = binary
 
     def fit(self, sentences: list[str]):
 
@@ -44,7 +45,13 @@ class BagOfWords:
 
             for token in tokens:
                 if token in self.word_to_index:
-                    vector[self.word_to_index[token]] = 1
+
+                    index = self.word_to_index[token]
+
+                    if self.binary:
+                        vector[index] = 1
+                    else:
+                        vector[index] += 1
 
             vectors.append(vector)
 
