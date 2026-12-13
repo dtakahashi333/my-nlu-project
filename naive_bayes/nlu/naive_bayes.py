@@ -80,21 +80,19 @@ class NaiveBayes:
         if len(X) == 0:
             raise ValueError("Input data cannot be empty")
 
-        if any(
-            len(class_feature_counts) != self.n_features for class_feature_counts in X
-        ):
+        if any(len(sample) != self.n_features for sample in X):
             raise ValueError("All input vectors must have the same number of features")
 
         if any(feature_count < 0 for sample in X for feature_count in sample):
             raise ValueError("Feature values must be non-negative")
 
-        class_probabilities = [{} for _ in range(len(X))]
+        sample_probabilities = [{} for _ in range(len(X))]
 
         for sample_index, sample in enumerate(X):
 
             for class_label in self.classes:
 
-                class_probabilities[sample_index][class_label] = 1.0
+                sample_probabilities[sample_index][class_label] = 1.0
 
                 class_feature_counts = self.feature_counts[class_label]
 
@@ -102,7 +100,7 @@ class NaiveBayes:
 
                     sample_feature_count = sample[feature_index]
 
-                    class_probabilities[sample_index][class_label] *= (
+                    sample_probabilities[sample_index][class_label] *= (
                         (feature_count + self.alpha)
                         / (
                             self.class_feature_totals[class_label]
@@ -110,22 +108,36 @@ class NaiveBayes:
                         )
                     ) ** sample_feature_count
 
-                class_probabilities[sample_index][class_label] *= self.class_priors[
+                sample_probabilities[sample_index][class_label] *= self.class_priors[
                     class_label
                 ]
 
-        for sample_index, sample_probabilities in enumerate(class_probabilities):
+        for sample_index, sample_class_probabilities in enumerate(sample_probabilities):
 
-            total_probability = sum(sample_probabilities.values())
+            total_score = sum(sample_class_probabilities.values())
 
-            for class_label in sample_probabilities:
+            for class_label in sample_class_probabilities:
 
-                class_probabilities[sample_index][class_label] /= total_probability
+                sample_probabilities[sample_index][class_label] /= total_score
 
-        return class_probabilities
+        return sample_probabilities
 
     def predict(self, X: list[list[int]]) -> list[str]:
-        pass
+
+        sample_probabilities = self.predict_proba(X)
+
+        predictions = [[] for _ in range(len(X))]
+
+        for sample_index, probabilities in enumerate(sample_probabilities):
+            predictions[sample_index] = max(
+                probabilities,
+                key=lambda class_label: (
+                    probabilities[class_label],
+                    class_label,
+                ),
+            )
+
+        return predictions
 
 
 """
@@ -159,7 +171,7 @@ def main():
     model.fit(X, y)
 
     # Calculate class probabilities for training samples
-    probabilities = model.predict_proba(X)
+    results = model.predict(X)
 
 
 if __name__ == "__main__":

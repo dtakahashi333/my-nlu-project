@@ -226,3 +226,78 @@ def test_predict_proba_rejects_negative_features(trained_model):
 
     with pytest.raises(ValueError):
         trained_model.predict_proba(X_test)
+
+
+def test_predict_returns_one_prediction_per_sample(trained_model):
+
+    X_test = [
+        [1, 1, 0, 0],
+        [0, 0, 1, 1],
+    ]
+
+    predictions = trained_model.predict(X_test)
+
+    assert len(predictions) == 2
+
+
+def test_predict_returns_expected_classes(trained_model):
+
+    X_test = [
+        [1, 1, 0, 0],  # hello friend
+        [0, 0, 1, 1],  # there goodbye
+    ]
+
+    predictions = trained_model.predict(X_test)
+
+    assert predictions == ["greeting", "farewell"]
+
+
+def test_predict_handles_multiple_samples(trained_model):
+
+    X_test = [
+        [1, 1, 0, 0],
+        [0, 0, 1, 1],
+        [1, 0, 0, 0],
+        [0, 0, 0, 1],
+    ]
+
+    predictions = trained_model.predict(X_test)
+
+    assert predictions == [
+        "greeting",
+        "farewell",
+        "greeting",
+        "farewell",
+    ]
+
+
+def test_predict_rejects_empty_input(trained_model):
+
+    with pytest.raises(ValueError):
+        trained_model.predict([])
+
+
+def test_predict_rejects_untrained_model():
+
+    model = NaiveBayes()
+
+    X_test = [[1, 1, 0, 0]]
+
+    with pytest.raises(RuntimeError):
+        model.predict(X_test)
+
+
+def test_predict_rejects_incorrect_feature_dimensions(trained_model):
+
+    X_test = [[1, 1, 0]]
+
+    with pytest.raises(ValueError):
+        trained_model.predict(X_test)
+
+
+def test_predict_rejects_negative_feature_values(trained_model):
+
+    X_test = [[1, -1, 0, 0]]
+
+    with pytest.raises(ValueError):
+        trained_model.predict(X_test)
