@@ -3,7 +3,7 @@
 
 class NaiveBayes:
 
-    def __init__(self, alpha=1.0):
+    def __init__(self, alpha: float = 1.0):
         if alpha <= 0:
             raise ValueError("alpha must be positive")
 
@@ -16,7 +16,11 @@ class NaiveBayes:
         self.class_feature_totals = {}
         self.n_features = 0
 
-    def fit(self, X, y):
+        self.trained = False
+
+    def fit(self, X: list[list[int]], y: list[str]) -> "NaiveBayes":
+
+        self.trained = False
 
         if len(X) != len(y):
             raise ValueError("X and y must have the same number of samples")
@@ -24,7 +28,10 @@ class NaiveBayes:
         if len(X) == 0:
             raise ValueError("Training data cannot be empty")
 
-        if any(value < 0 for sample in X for value in sample):
+        if any(len(sample) == 0 for sample in X):
+            raise ValueError("Sample data cannot be empty")
+
+        if any(feature_count < 0 for sample in X for feature_count in sample):
             raise ValueError("Feature values must be non-negative")
 
         self.classes = sorted(set(y))
@@ -44,7 +51,7 @@ class NaiveBayes:
             self.feature_counts[class_label] = [0] * self.n_features
             self.class_feature_totals[class_label] = 0
 
-        # Count samples and word occureces
+        # Count samples and word occurrences
         for sample, class_label in zip(X, y):
 
             self.class_priors[class_label] += 1
@@ -61,9 +68,14 @@ class NaiveBayes:
         for class_label in self.classes:
             self.class_priors[class_label] /= n_training_samples
 
+        self.trained = True
+
         return self
 
-    def predict_proba(self, X):
+    def predict_proba(self, X: list[list[int]]) -> list[dict[str, float]]:
+
+        if not self.trained:
+            raise RuntimeError("Model must be fitted before making predictions")
 
         if len(X) == 0:
             raise ValueError("Input data cannot be empty")
@@ -73,14 +85,16 @@ class NaiveBayes:
         ):
             raise ValueError("All input vectors must have the same number of features")
 
-        class_probabilities = {}
+        if any(feature_count < 0 for sample in X for feature_count in sample):
+            raise ValueError("Feature values must be non-negative")
 
-        for class_label in self.classes:
-            class_probabilities[class_label] = [1.0] * len(X)
+        class_probabilities = [{} for _ in range(len(X))]
 
         for sample_index, sample in enumerate(X):
 
             for class_label in self.classes:
+
+                class_probabilities[sample_index][class_label] = 1.0
 
                 class_feature_counts = self.feature_counts[class_label]
 
@@ -88,7 +102,7 @@ class NaiveBayes:
 
                     sample_feature_count = sample[feature_index]
 
-                    class_probabilities[class_label][sample_index] *= (
+                    class_probabilities[sample_index][class_label] *= (
                         (feature_count + self.alpha)
                         / (
                             self.class_feature_totals[class_label]
@@ -96,25 +110,21 @@ class NaiveBayes:
                         )
                     ) ** sample_feature_count
 
-                class_probabilities[class_label][sample_index] *= self.class_priors[
+                class_probabilities[sample_index][class_label] *= self.class_priors[
                     class_label
                 ]
 
-        for sample_index in range(len(X)):
+        for sample_index, sample_probabilities in enumerate(class_probabilities):
 
-            total_score = 0
+            total_probability = sum(sample_probabilities.values())
 
-            for class_label in class_probabilities:
-                total_score += class_probabilities[class_label][sample_index]
+            for class_label in sample_probabilities:
 
-            for class_label in class_probabilities:
-                class_probabilities[class_label][sample_index] = (
-                    class_probabilities[class_label][sample_index] / total_score
-                )
+                class_probabilities[sample_index][class_label] /= total_probability
 
         return class_probabilities
 
-    def predict(self, X):
+    def predict(self, X: list[list[int]]) -> list[str]:
         pass
 
 
@@ -148,7 +158,7 @@ def main():
     model = NaiveBayes()
     model.fit(X, y)
 
-    # P(hello | greeting)
+    # Calculate class probabilities for training samples
     probabilities = model.predict_proba(X)
 
 
