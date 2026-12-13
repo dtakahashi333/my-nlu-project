@@ -2,7 +2,7 @@
 
 import unittest
 
-from nlu.bag_of_words import BagOfWords
+from naive_bayes.nlu.bag_of_words import BagOfWords
 
 
 class TestBagOfWords(unittest.TestCase):

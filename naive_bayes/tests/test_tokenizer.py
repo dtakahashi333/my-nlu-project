@@ -1,4 +1,4 @@
-# project1/tests/test_tokenizer.py
+# naive_bayes/tests/test_tokenizer.py
 
 import unittest
 
