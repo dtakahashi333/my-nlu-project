@@ -51,3 +51,8 @@ corpus.txt.bak
 .aider.chat.history.md
 .aider.input.history
 .aider*
+
+# prompts
+continuation_prompts/
+continuous_prompts/
+instructions/
